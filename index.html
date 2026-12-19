@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Академия Этериум</title>
+<script src="https://telegram.org"></script>
+<style>
+  :root {
+    --bg: #0b101b; --card-bg: #131b2e; --border: #2c3a57;
+    --gold: #e5b84b; --accent: #3b6998; --text: #eef2f7; --muted: #8c9bb5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 76px; min-height: 100vh; }
+  header {
+    background: #101726; padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 15;
+  }
+  .title { font-size: 15px; font-weight: 800; color: var(--gold); letter-spacing: 0.4px; }
+  .stats-bar { display: flex; gap: 6px; font-size: 12px; font-weight: 700; }
+  .stat-pill { background: #1a243b; border: 1px solid var(--border); padding: 4px 8px; border-radius: 16px; }
+  .container { padding: 14px; max-width: 500px; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .game-card {
+    background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .game-card.mishap { border-color: #d35400; background: #261812; }
+  .game-card.detention { border-color: #c0392b; border-style: dashed; background: #241216; }
+  .game-card.exam { border-color: var(--gold); background: #1d1a14; }
+  .card-badge { font-size: 10px; text-transform: uppercase; color: var(--gold); font-weight: 700; display: block; margin-bottom: 4px; letter-spacing: 0.8px; }
+  .card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+  .card-img-wrap {
+    width: 100%; aspect-ratio: 16/9; background: #0c1220; border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+  }
+  .card-img-wrap.square { aspect-ratio: 1/1; max-width: 140px; margin: 0 auto 10px; border-radius: 50%; border: 2px solid var(--gold); }
+  .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-placeholder { text-align: center; color: var(--muted); font-size: 11px; padding: 8px; }
+  .img-placeholder span { display: block; font-size: 24px; margin-bottom: 3px; }
+  .story-box {
+    font-style: italic; font-size: 13px; line-height: 1.45; color: #c7d2e6;
+    background: rgba(0,0,0,0.25); padding: 10px; border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0; margin-bottom: 10px;
+  }
+  .task-box { font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+  .reward-tag {
+    display: inline-block; background: rgba(229, 184, 75, 0.15); border: 1px solid rgba(229, 184, 75, 0.4);
+    color: var(--gold); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .btn {
+    width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  }
+  .btn-primary { background: #2c5282; color: #fff; border: 1px solid #4a7ab5; }
+  .btn-gold { background: var(--gold); color: #0e131f; }
+  .btn-purple { background: #4a2c6b; color: #f0e6ff; border: 1px solid #7d4eb0; }
+  .btn-dark { background: #1a243b; color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: #3b181e; color: #ff8a9b; border: 1px solid #7a2e3b; }
+  .btn-sm { padding: 8px 10px; font-size: 12px; }
+  .section-title { font-size: 13px; font-weight: 800; color: var(--gold); margin: 14px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .subjects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .subj-btn {
+    background: #162036; border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px 4px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .subj-btn.active { border-color: var(--gold); background: #212e4d; }
+  .subj-btn span { font-size: 20px; }
+  .subj-btn small { font-size: 10px; font-weight: 700; color: var(--text); line-height: 1.15; }
+  .subj-stars { font-size: 10px; color: var(--gold); letter-spacing: 1px; }
+  .cup-bar { background: #101726; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 12px; }
+  .cup-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; margin-bottom: 5px; }
+  .cup-track { flex: 1; height: 6px; background: #1d2842; border-radius: 4px; margin: 0 8px; overflow: hidden; }
+  .cup-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+  .ing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .ing-slot {
+    background: #101726; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; font-size: 11px;
+  }
+  .ing-slot b { display: block; font-size: 14px; color: var(--gold); margin-top: 2px; }
+  .recipe-card {
+    background: #162036; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;
+  }
+  .prof-row { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.25); padding: 8px; border-radius: 10px; margin-bottom: 10px; }
+  .prof-avatar { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--gold); overflow: hidden; flex-shrink: 0; background: #0c1220; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .log-item {
+    background: var(--card-bg); border: 1px solid var(--border); border-left: 3px solid var(--gold);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; position: relative;
+  }
+  .log-meta { font-size: 10px; color: var(--gold); font-weight: 700; margin-bottom: 3px; }
+  .log-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .log-book { font-size: 12px; color: #c7d2e6; background: rgba(0,0,0,0.25); padding: 5px 8px; border-radius: 6px; }
+  .log-del { position: absolute; top: 8px; right: 10px; background: none; border: none; color: var(--muted); font-size: 14px; }
+  .input-dark {
+    width: 100%; background: #0c1220; border: 1px solid var(--border); color: var(--text);
+    padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px;
+  }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(7, 10, 18, 0.88); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #131b2e; border: 1.5px solid var(--gold); border-radius: 14px;
+    padding: 18px; width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; color: var(--gold); margin-bottom: 8px; }
+  .modal-text { font-size: 13px; line-height: 1.45; color: var(--text); margin-bottom: 14px; white-space: pre-line; }
+  .modal-btns { display: flex; gap: 8px; }
+  .splash-screen {
+    position: fixed; inset: 0; z-index: 200; background: #080c14;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 44px 20px 36px; text-align: center; overflow: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  .splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+  .splash-vignette {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(8,12,20,0.88) 0%, rgba(8,12,20,0.25) 45%, rgba(8,12,20,0.92) 100%);
+  }
+  .splash-top, .splash-bottom { position: relative; z-index: 2; }
+  .splash-sub { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #7fb3d5; font-weight: 700; margin-bottom: 6px; }
+  .splash-title { font-size: 26px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+  .splash-desc { font-size: 13px; color: #d6e0f0; margin-bottom: 16px; }
+  @keyframes cardDrawFlip {
+    0% { opacity: 0; transform: perspective(800px) translateY(-35px) scale(0.85) rotateY(90deg); }
+    65% { opacity: 1; transform: perspective(800px) translateY(3px) scale(1.01) rotateY(-6deg); }
+    100% { opacity: 1; transform: perspective(800px) translateY(0) scale(1) rotateY(0deg); }
+  }
+  .card-draw-anim { animation: cardDrawFlip 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #101726; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20;
+  }
+  .nav-btn { background: none; border: none; color: var(--muted); font-size: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav-btn.active { color: var(--gold); font-weight: 700; }
+  .nav-icon { font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="splash-screen" class="splash-screen">
+  <img id="splash-img" class="splash-bg" src="academy_cover.png">
+  <div class="splash-vignette"></div>
+  <div class="splash-top">
+    <div class="splash-sub">МАГИЧЕСКАЯ RPG-АКАДЕМИЯ ДЛЯ РАСКРАСОК</div>
+    <div class="splash-title">АКАДЕМИЯ ЭТЕРИУМ</div>
+  </div>
+  <div class="splash-bottom">
+    <div class="splash-desc">Пройди Распределение, обрести палочку и Патронуса, сдай С.О.В. и Ж.А.Б.А.</div>
+    <button class="btn btn-gold" style="font-size: 16px; padding: 14px;" onclick="enterAcademy()">✨ Распахнуть врата Замка</button>
+  </div>
+</div>
+
+<header>
+  <div class="title" id="header-house-title">🏰 АКАДЕМИЯ ЭТЕРИУМ</div>
+  <div class="stats-bar">
+    <div class="stat-pill">🏆 <span id="pts-count">0</span></div>
+    <div class="stat-pill">⭐ <span id="stars-count">0</span>/27</div>
+    <div class="stat-pill" id="sound-toggle" style="cursor:pointer;" onclick="toggleSound()">🔊</div>
+  </div>
+</header>
+
+<div class="container">
+  <div id="tab-home" class="tab-content active">
+    <div id="ceremony-area"></div>
+    <div id="profile-area"></div>
+  </div>
+
+  <div id="tab-lessons" class="tab-content">
+    <div class="section-title">Выбери предмет из расписания</div>
+    <div class="subjects-grid" id="subjects-grid"></div>
+    <div id="detention-area"></div>
+    <div id="mishap-area"></div>
+    <div id="active-lesson-area"></div>
+    <button class="btn btn-purple btn-sm" style="margin-top: 6px;" onclick="triggerNightWalk()">🕯️ Ночная Вылазка по Замку</button>
+  </div>
+  <div id="tab-cauldron" class="tab-content">
+    <div class="section-title">🧺 Мешочек с ингредиентами</div>
+    <div class="ing-grid" id="ingredients-grid"></div>
+    <div class="section-title">⚗️ Котёл Зельеварения (Рецепты)</div>
+    <div id="recipes-list"></div>
+  </div>
+
+  <div id="tab-exams" class="tab-content">
+    <div class="section-title">📜 Экзамены С.О.В. (Сдано: <span id="sow-count">0</span> / 4)</div>
+    <p style="font-size:11px; color:var(--muted); margin-bottom:10px;">Доступны после получения 12 звёзд мастерства.</p>
+    <div id="exams-sow-list"></div>
+    <div class="section-title">👑 Выпускные Ж.А.Б.А. (Сдано: <span id="jaba-count">0</span> / 3)</div>
+    <p style="font-size:11px; color:var(--muted); margin-bottom:10px;">Доступны после сдачи 4 экзаменов С.О.В. и 20 звёзд мастерства.</p>
+    <div id="exams-jaba-list"></div>
+  </div>
+
+  <div id="tab-log" class="tab-content">
+    <div class="section-title">✍️ Свиток Успеваемости (Летопись)</div>
+    <div class="game-card" style="padding:12px;">
+      <input type="text" id="manual-card" class="input-dark" placeholder="Урок или экзамен (например: Зельеварение)">
+      <input type="text" id="manual-book" class="input-dark" placeholder="Книга и страница (например: Арт-терапия, стр. 22)">
+      <button class="btn btn-gold btn-sm" onclick="addManualLog()">➕ Добавить запись вручную</button>
+    </div>
+    <div id="log-list"></div>
+    <div class="section-title">💾 Сохранение и настройки</div>
+    <div class="btn-grid">
+      <button class="btn btn-dark btn-sm" onclick="exportSave()">📤 Скопировать код</button>
+      <button class="btn btn-dark btn-sm" onclick="importSave()">📥 Вставить код</button>
+    </div>
+    <button class="btn btn-danger btn-sm" style="margin-top:8px;" onclick="resetAcademy()">🔄 Начать новый учебный год</button>
+  </div>
+</div>
+
+<nav>
+  <button class="nav-btn active" onclick="switchTab('home', this)"><span class="nav-icon">🏰</span>Академия</button>
+  <button class="nav-btn" onclick="switchTab('lessons', this)"><span class="nav-icon">🪄</span>Уроки</button>
+  <button class="nav-btn" onclick="switchTab('cauldron', this)"><span class="nav-icon">⚗️</span>Котёл</button>
+  <button class="nav-btn" onclick="switchTab('exams', this)"><span class="nav-icon">📜</span>Экзамены</button>
+  <button class="nav-btn" onclick="switchTab('log', this)"><span class="nav-icon">✍️</span>Свиток</button>
+</nav>
+
+<div id="custom-modal" class="modal-overlay">
+  <div class="modal-box">
+    <div id="m-title" class="modal-title"></div>
+    <div id="m-text" class="modal-text"></div>
+    <input type="text" id="m-input" class="input-dark" style="display:none;">
+    <div class="modal-btns">
+      <button id="m-cancel" class="btn btn-dark btn-sm">Отмена</button>
+      <button id="m-ok" class="btn btn-gold btn-sm">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
+<div id="grad-modal" class="modal-overlay" style="z-index:160; background: radial-gradient(circle, #1d2842 0%, #070a12 100%);">
+  <div class="modal-box" style="text-align:center; border-width:2px;">
+    <div style="font-size:34px; margin-bottom:4px;">🎓✨🏆</div>
+    <div style="font-size:11px; color:#7fb3d5; font-weight:700; letter-spacing:1.5px; margin-bottom:4px;">ВЫПУСКНОЙ БАЛ ЭТЕРИУМА</div>
+    <div id="grad-rank" style="font-size:20px; font-weight:800; color:var(--gold); margin-bottom:10px;"></div>
+    <div id="grad-img-area" style="max-width:130px; margin:0 auto 10px;"></div>
+    <div id="grad-story" class="story-box" style="text-align:left;"></div>
+    <button class="btn btn-gold" onclick="document.getElementById('grad-modal').classList.remove('open')">Продолжить учёбу в Академии</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+let justDrawn = false;
+let soundEnabled = localStorage.getItem('etherium_sound') !== 'off';
+let audioCtx = null;
+
+let state = JSON.parse(localStorage.getItem('etherium_save_v1')) || {
+  house: null, wand: null, patronus: null,
+  pts: 0, rivalPts: { ignis: 20, nocturne: 20, sylvan: 20, astra: 20 },
+  stars: { potions: 0, charms: 0, herbology: 0, transfig: 0, dada: 0, astronomy: 0, creatures: 0, divination: 0, history: 0 },
+  completedLessons: [], activeSubj: 'potions', activeLesson: null,
+  activeMishap: null, activeDetention: null, mishapCounter: 0,
+  abilityCharge: 3, doubleNext: false,
+  ingredients: { moon_dew: 1, fire_seed: 1, mandrake: 1, fairy_dust: 0, phoenix_ash: 0, griffin_feather: 0 },
+  brewedPotions: [], sowDone: [], jabaDone: [], journal: [], graduated: false
+};
+
+function saveState() {
+  const raw = JSON.stringify(state);
+  localStorage.setItem('etherium_save_v1', raw);
+  if (tg && tg.CloudStorage) {
+    try { tg.CloudStorage.setItem('etherium_save_v1', raw); } catch (e) {}
+  }
+  updateHeader();
+}
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('etherium_sound', soundEnabled ? 'on' : 'off');
+  document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) playSfx('magic');
+}
+
+function playSfx(type) {
+  if (!soundEnabled) return;
+  initAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  if (type === 'magic' || type === 'portal') {
+    const freqs = type === 'portal' ? new Array(261, 329, 392, 523, 659) : new Array(523, 659, 784);
+    freqs.forEach(function(f, idx) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.07);
+      gain.gain.setValueAtTime(0.14, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.004, now + idx * 0.07 + 0.38);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.4);
+    });
+  } else if (type === 'card') {
+    const dur = 0.28;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+    const noise = audioCtx.createBufferSource(); noise.buffer = buf;
+    const filter = audioCtx.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 2000;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.01, now); gain.gain.linearRampToValueAtTime(0.15, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.005, now + dur);
+    noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+    noise.start(now);
+  } else if (type === 'mishap') {
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(90, now + 0.35);
+    gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.005, now + 0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.36);
+  }
+}
+
+function enterAcademy() {
+  playSfx('portal');
+  document.getElementById('splash-screen').classList.add('hidden');
+}
+
+function getTotalStars() {
+  return Object.values(state.stars || {}).reduce((a, b) => a + b, 0);
+}
+
+function updateHeader() {
+  document.getElementById('pts-count').innerText = state.pts;
+  document.getElementById('stars-count').innerText = getTotalStars();
+  if (state.house && typeof ACADEMY_DATA !== 'undefined') {
+    const h = ACADEMY_DATA.houses.find(x => x.id === state.house);
+    if (h) document.getElementById('header-house-title').innerText = h.icon + ' ' + h.name.toUpperCase();
+  }
+}
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.innerText = text;
+  return node;
+}
+
+function makeImgBox(baseName, icon, isSquare) {
+  const wrap = el('div', 'card-img-wrap' + (isSquare ? ' square' : ''));
+  const img = document.createElement('img');
+  const ph = el('div', 'img-placeholder');
+  ph.appendChild(el('span', '', icon));
+  ph.style.display = 'none';
+  const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+  let idx = 0;
+  img.src = baseName + exts[idx];
+  img.onerror = function() {
+    idx++;
+    if (idx < exts.length) this.src = baseName + exts[idx];
+    else { this.style.display = 'none'; ph.style.display = 'block'; }
+  };
+  wrap.appendChild(img); wrap.appendChild(ph);
+  return wrap;
+}
+
+function showModal(opts) {
+  const ov = document.getElementById('custom-modal');
+  document.getElementById('m-title').innerText = opts.title || 'Академия Этериум';
+  document.getElementById('m-text').innerText = opts.text || '';
+  const inp = document.getElementById('m-input');
+  const cancelBtn = document.getElementById('m-cancel');
+  const okBtn = document.getElementById('m-ok');
+  inp.style.display = opts.hasInput ? 'block' : 'none';
+  if (opts.hasInput) inp.value = opts.defaultVal || '';
+  cancelBtn.style.display = opts.showCancel ? 'flex' : 'none';
+  okBtn.innerText = opts.okText || 'ОК';
+  ov.classList.add('open');
+  okBtn.onclick = function() { ov.classList.remove('open'); if (opts.onOk) opts.onOk(inp.value); };
+  cancelBtn.onclick = function() { ov.classList.remove('open'); };
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'home') renderHome();
+  if (tab === 'lessons') renderLessons();
+  if (tab === 'cauldron') renderCauldron();
+  if (tab === 'exams') renderExams();
+  if (tab === 'log') renderLog();
+}
+function getCurrentSemester() {
+  const stars = getTotalStars();
+  if ((state.sowDone || []).length >= 4 && stars >= 20) return 4;
+  if (stars >= 12) return 3;
+  if (stars >= 6 && state.patronus) return 2;
+  return 1;
+}
+
+function chooseHouse(houseId) {
+  state.house = houseId;
+  playSfx('portal');
+  saveState();
+  renderHome();
+}
+
+function pickRandomWand() {
+  const list = ACADEMY_DATA.wands;
+  const chosen = list[Math.floor(Math.random() * list.length)];
+  state.wand = chosen.id;
+  playSfx('magic');
+  saveState();
+  renderHome();
+  showModal({
+    title: '✨ Палочка выбрала тебя!',
+    text: 'Волшебная палочка вырвалась с полки в снопе золотых искр:\n\n' + chosen.icon + ' ' + chosen.name + '\n\nТалант: ' + chosen.desc
+  });
+}
+
+function summonPatronus() {
+  if (state.pts < 30) {
+    showModal({ title: 'Рано для ритуала', text: 'Чтобы призвать телесного Патронуса, нужно набрать минимум 30 баллов факультета (сейчас: ' + state.pts + ').' });
+    return;
+  }
+  const list = ACADEMY_DATA.patronuses;
+  const chosen = list[Math.floor(Math.random() * list.length)];
+  state.patronus = chosen.id;
+  playSfx('portal');
+  saveState();
+  renderHome();
+  showModal({
+    title: '🦌 Патронус явился на зов!',
+    text: 'Из кончика твоей палочки вырвался ослепительный серебристый свет и принял облик:\n\n' + chosen.icon + ' ' + chosen.name + '\n\nПокровительство: ' + chosen.desc
+  });
+}
+
+function renderHome() {
+  if (typeof ACADEMY_DATA === 'undefined') return;
+  const cerArea = document.getElementById('ceremony-area');
+  const profArea = document.getElementById('profile-area');
+  cerArea.innerHTML = ''; profArea.innerHTML = '';
+
+  if (!state.house) {
+    const box = el('div', 'game-card card-draw-anim');
+    box.appendChild(el('span', 'card-badge', 'ШАГ 1 • ЦЕРЕМОНИЯ РАСПРЕДЕЛЕНИЯ'));
+    box.appendChild(el('div', 'card-title', 'Выбери свой Факультет'));
+    box.appendChild(el('div', 'story-box', ACADEMY_DATA.semesters.intro));
+    ACADEMY_DATA.houses.forEach(h => {
+      const btn = el('button', 'btn btn-dark', h.icon + ' ' + h.name + ' — ' + h.subtitle);
+      btn.style.marginBottom = '8px'; btn.style.borderColor = h.color; btn.style.textAlign = 'left';
+      btn.onclick = () => chooseHouse(h.id);
+      box.appendChild(btn);
+    });
+    cerArea.appendChild(box);
+    return;
+  }
+
+  if (!state.wand) {
+    const box = el('div', 'game-card card-draw-anim');
+    box.appendChild(el('span', 'card-badge', 'ШАГ 2 • ЛАВКА МАСТЕРА ПАЛОЧЕК'));
+    box.appendChild(el('div', 'card-title', 'Обрети свою Волшебную Палочку'));
+    box.appendChild(makeImgBox('wand_shop', '🪄'));
+    box.appendChild(el('div', 'story-box', '«Не волшебник выбирает палочку, юный ученик... Протяни руку к полкам и узнай, какая сердцевина отзовётся на твою магию!»'));
+    const btn = el('button', 'btn btn-gold', '✨ Протянуть руку к палочкам');
+    btn.onclick = pickRandomWand;
+    box.appendChild(btn);
+    cerArea.appendChild(box);
+    return;
+  }
+
+  const house = ACADEMY_DATA.houses.find(h => h.id === state.house);
+  const wand = ACADEMY_DATA.wands.find(w => w.id === state.wand);
+  const pat = state.patronus ? ACADEMY_DATA.patronuses.find(p => p.id === state.patronus) : null;
+  const sem = getCurrentSemester();
+
+  const card = el('div', 'game-card');
+  card.style.borderColor = house.color;
+  card.appendChild(el('span', 'card-badge', 'СЕМЕСТР ' + sem + ' • УЧЕНИК АКАДЕМИИ'));
+  card.appendChild(el('div', 'card-title', house.icon + ' Факультет ' + house.name));
+  card.appendChild(makeImgBox('house_' + house.id, house.icon, true));
+  card.appendChild(el('div', 'story-box', ACADEMY_DATA.semesters[sem]));
+
+  const wBox = el('div', 'recipe-card');
+  wBox.appendChild(el('div', '', '🪄 Палочка: ' + wand.name));
+  wBox.firstChild.style.fontWeight = '700'; wBox.firstChild.style.color = 'var(--gold)'; wBox.firstChild.style.fontSize = '12px';
+  const wDesc = el('div', '', wand.desc);
+  wDesc.style.fontSize = '11px'; wDesc.style.color = 'var(--muted)'; wDesc.style.marginTop = '3px';
+  wBox.appendChild(wDesc);
+  card.appendChild(wBox);
+
+  const pBox = el('div', 'recipe-card');
+  if (pat) {
+    pBox.appendChild(el('div', '', pat.icon + ' Патронус: ' + pat.name));
+    pBox.firstChild.style.fontWeight = '700'; pBox.firstChild.style.color = '#85c1e9'; pBox.firstChild.style.fontSize = '12px';
+    const pDesc = el('div', '', pat.desc);
+    pDesc.style.fontSize = '11px'; pDesc.style.color = 'var(--muted)'; pDesc.style.marginTop = '3px';
+    pBox.appendChild(pDesc);
+  } else {
+    pBox.appendChild(el('div', '', '🦌 Телесный Патронус не призван'));
+    pBox.firstChild.style.fontWeight = '700'; pBox.firstChild.style.fontSize = '12px';
+    const pBtn = el('button', 'btn btn-primary btn-sm', '✨ Провести Ритуал Призыва (нужно 30 🏆)');
+    pBtn.style.marginTop = '6px'; pBtn.onclick = summonPatronus;
+    pBox.appendChild(pBtn);
+  }
+  card.appendChild(pBox);
+
+  const cup = el('div', 'cup-bar');
+  cup.appendChild(el('div', 'section-title', '🏆 Гонка за Кубок Академии'));
+  cup.lastChild.style.marginTop = '0';
+  const allScores = ACADEMY_DATA.houses.map(h => ({
+    name: h.icon + ' ' + h.name,
+    val: h.id === state.house ? state.pts : (state.rivalPts[h.id] || 20),
+    color: h.color
+  })).sort((a, b) => b.val - a.val);
+  const maxVal = Math.max(100, allScores[0].val);
+  allScores.forEach(sc => {
+    const row = el('div', 'cup-row');
+    row.appendChild(el('span', '', sc.name));
+    const tr = el('div', 'cup-track');
+    const fl = el('div', 'cup-fill');
+    fl.style.width = Math.min(100, Math.round((sc.val / maxVal) * 100)) + '%';
+    fl.style.background = sc.color;
+    tr.appendChild(fl); row.appendChild(tr);
+    row.appendChild(el('b', '', sc.val));
+    cup.appendChild(row);
+  });
+  card.appendChild(cup);
+
+  const goBtn = el('button', 'btn btn-gold', '🪄 Перейти к расписанию уроков');
+  goBtn.onclick = () => switchTab('lessons', document.querySelectorAll('.nav-btn')[1]);
+  card.appendChild(goBtn);
+  profArea.appendChild(card);
+}
+function selectSubject(subjId) {
+  state.activeSubj = subjId;
+  saveState(); renderLessons();
+}
+
+function drawLesson() {
+  if (!state.house || !state.wand) { showModal({ text: 'Сначала пройди Распределение и получи Палочку на вкладке «Академия»!' }); return; }
+  if (state.activeDetention) { showModal({ text: 'Сначала выполни назначенную Профессором Отработку!' }); return; }
+  const subj = ACADEMY_DATA.subjects.find(s => s.id === state.activeSubj);
+  let pool = subj.lessons.filter(l => !state.completedLessons.includes(l.id));
+  if (!pool.length) pool = subj.lessons.slice();
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  state.activeLesson = { subjId: subj.id, data: chosen };
+  justDrawn = true; playSfx('card');
+  saveState(); renderLessons();
+}
+
+function failLesson() {
+  if (!state.activeLesson) return;
+  if (state.wand === 'w3' && !state.unicornSaved) {
+    state.unicornSaved = true;
+    state.activeLesson = null;
+    saveState(); renderLessons();
+    showModal({ title: '🦄 Защита Волоса Единорога!', text: 'Твоя палочка вспыхнула серебром и защитила тебя от Отработки! Урок снят без штрафа.' });
+    return;
+  }
+  const prof = ACADEMY_DATA.professors[state.activeLesson.subjId];
+  state.activeDetention = { profName: prof.name, title: prof.detentionTitle, task: prof.detentionTask };
+  state.activeLesson = null; state.activeMishap = null;
+  Object.keys(state.rivalPts).forEach(k => { if (k !== state.house) state.rivalPts[k] += 10; });
+  justDrawn = true; playSfx('mishap');
+  saveState(); renderLessons();
+}
+
+function finishDetention() {
+  state.activeDetention = null;
+  state.pts += 5;
+  playSfx('magic'); saveState(); renderLessons();
+}
+
+function useHouseAbility() {
+  const reqCharge = (state.wand === 'w6' || (state.stars && state.stars.transfig >= 3)) ? 2 : 3;
+  if (state.abilityCharge < reqCharge) {
+    showModal({ text: 'Способность факультета ещё заряжается! Нужно уроков: ' + state.abilityCharge + ' / ' + reqCharge });
+    return;
+  }
+  if (!state.activeLesson && state.house !== 'nocturne') {
+    showModal({ text: 'Сначала вытяни карточку урока!' });
+    return;
+  }
+  state.abilityCharge = 0;
+  playSfx('portal');
+
+  if (state.house === 'ignis') {
+    const subj = ACADEMY_DATA.subjects.find(s => s.id === state.activeLesson.subjId);
+    state.stars[subj.id] = Math.min(3, (state.stars[subj.id] || 0) + 1);
+    saveState();
+    completeLesson(true);
+  } else if (state.house === 'sylvan') {
+    state.activeLesson = null; state.activeMishap = null;
+    saveState(); renderLessons();
+    showModal({ title: '🌿 Дар Лесного Сердца', text: 'Неудобный урок пропущен без Отработки и потерь!' });
+  } else if (state.house === 'astra') {
+    state.doubleNext = true;
+    state.ingredients.fairy_dust = (state.ingredients.fairy_dust || 0) + 1;
+    saveState(); renderLessons();
+    showModal({ title: '⚡ Искажение Времени', text: 'Баллы за этот урок будут удвоены (x2), а в мешочек добавлена Звёздная Пыльца!' });
+  } else if (state.house === 'nocturne') {
+    saveState();
+    const ov = document.getElementById('custom-modal');
+    document.getElementById('m-title').innerText = '🌙 Шёпот Пророчества: Выбери урок';
+    const txt = document.getElementById('m-text'); txt.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const s = ACADEMY_DATA.subjects[Math.floor(Math.random() * ACADEMY_DATA.subjects.length)];
+      const l = s.lessons[Math.floor(Math.random() * s.lessons.length)];
+      const b = el('button', 'btn btn-dark btn-sm', s.icon + ' ' + s.name + ': ' + l.title + '\n(' + l.task + ')');
+      b.style.marginBottom = '8px'; b.style.textAlign = 'left'; b.style.height = 'auto'; b.style.whiteSpace = 'normal';
+      b.onclick = function() {
+        ov.classList.remove('open');
+        state.activeSubj = s.id;
+        state.activeLesson = { subjId: s.id, data: l };
+        justDrawn = true; saveState(); renderLessons();
+      };
+      txt.appendChild(b);
+    }
+    document.getElementById('m-input').style.display = 'none';
+    document.getElementById('m-cancel').style.display = 'none';
+    document.getElementById('m-ok').innerText = 'Закрыть';
+    document.getElementById('m-ok').onclick = function() { ov.classList.remove('open'); };
+    ov.classList.add('open');
+  }
+}
+
+function completeLesson(skipInput) {
+  if (!state.activeLesson) return;
+  const subjId = state.activeLesson.subjId;
+  const les = state.activeLesson.data;
+  const prof = ACADEMY_DATA.professors[subjId];
+
+  function finalize(bookNote) {
+    if (!state.completedLessons.includes(les.id)) state.completedLessons.push(les.id);
+    state.stars[subjId] = Math.min(3, (state.stars[subjId] || 0) + 1);
+
+    let gain = 15;
+    if (state.stars.charms >= 3) gain += 5;
+    if (state.activeMishap) gain += (state.activeMishap.bonus || 20) + (state.stars.dada >= 3 ? 10 : 0);
+    if (state.doubleNext) { gain *= 2; state.doubleNext = false; }
+    state.pts += gain;
+
+    Object.keys(state.rivalPts).forEach(k => { if (k !== state.house) state.rivalPts[k] += Math.floor(Math.random() * 12) + 6; });
+
+    state.ingredients[les.ing] = (state.ingredients[les.ing] || 0) + 1;
+    if (state.wand === 'w2' && (subjId === 'dada' || subjId === 'transfig')) state.ingredients[les.ing] += 1;
+    if (state.stars.herbology >= 3) state.ingredients[les.ing] += 1;
+
+    state.abilityCharge = (state.abilityCharge || 0) + 1;
+    state.mishapCounter = (state.mishapCounter || 0) + 1;
+
+    state.journal.unshift({ date: new Date().toLocaleDateString('ru-RU'), card: prof.name + ' • ' + les.title, book: bookNote, reward: '+' + gain + ' 🏆' });
+
+    state.activeLesson = null;
+    state.activeMishap = null;
+
+    const mishapFreq = (state.stars.divination >= 3) ? 4 : 3;
+    if (state.mishapCounter >= mishapFreq) {
+      state.mishapCounter = 0;
+      const mis = ACADEMY_DATA.mishaps[Math.floor(Math.random() * ACADEMY_DATA.mishaps.length)];
+      if ((state.patronus === 'pat1' || state.patronus === 'pat6') && !state.patSaved) {
+        state.patSaved = true; state.pts += 15;
+        showModal({ title: '✨ Патронус защитил тебя!', text: 'Твой Патронус разогнал «' + mis.title + '» и принёс +15 баллов!' });
+      } else {
+        state.activeMishap = mis;
+        playSfx('mishap');
+        showModal({ title: '👻 Магический Казус!', text: mis.title + ':\n\n' + mis.task + '\n\n(Условие добавлено на стол для следующего урока!)' });
+      }
+    } else {
+      showModal({ title: 'Урок сдан! (+' + gain + ' 🏆)', text: prof.praise });
+    }
+
+    playSfx('magic'); saveState(); renderLessons();
+  }
+
+  if (skipInput) { finalize('Способность / Эликсир'); return; }
+  showModal({
+    title: 'Запись в Свиток Успеваемости', text: 'Укажи раскраску и страницу, на которой выполнен урок:',
+    hasInput: true, defaultVal: 'Книга / Стр. ', showCancel: true, okText: 'Сдать работу',
+    onOk: function(val) { finalize((val && val.trim()) ? val.trim() : 'Без указания страницы'); }
+  });
+}
+
+function triggerNightWalk() {
+  const ev = ACADEMY_DATA.nightEvents[Math.floor(Math.random() * ACADEMY_DATA.nightEvents.length)];
+  showModal({
+    title: '🕯️ ' + ev.title, text: ev.story,
+    showCancel: true, okText: ev.optA.label,
+    onOk: function() { applyNightChoice(ev.optA); }
+  });
+  document.getElementById('m-cancel').innerText = ev.optB.label;
+  document.getElementById('m-cancel').onclick = function() {
+    document.getElementById('custom-modal').classList.remove('open');
+    applyNightChoice(ev.optB);
+  };
+}
+
+function applyNightChoice(opt) {
+  state.pts += opt.pts + (state.wand === 'w12' ? 10 : 0);
+  if (opt.ing) state.ingredients[opt.ing] = (state.ingredients[opt.ing] || 0) + (state.patronus === 'pat10' ? 2 : 1);
+  if (opt.reward === 'recharge') state.abilityCharge = 3;
+  if (opt.triggerMishap) {
+    state.activeMishap = ACADEMY_DATA.mishaps[Math.floor(Math.random() * ACADEMY_DATA.mishaps.length)];
+    playSfx('mishap');
+  } else {
+    playSfx('magic');
+  }
+  saveState(); renderLessons();
+  showModal({ title: 'Итог Ночной Вылазки', text: opt.text });
+}
+
+function renderLessons() {
+  if (typeof ACADEMY_DATA === 'undefined') return;
+  const grid = document.getElementById('subjects-grid');
+  grid.innerHTML = '';
+  ACADEMY_DATA.subjects.forEach(s => {
+    const st = state.stars[s.id] || 0;
+    const btn = el('div', 'subj-btn' + (state.activeSubj === s.id ? ' active' : ''));
+    btn.appendChild(el('span', '', s.icon));
+    btn.appendChild(el('small', '', s.name));
+    btn.appendChild(el('div', 'subj-stars', '★'.repeat(st) + '☆'.repeat(3 - st)));
+    btn.onclick = () => selectSubject(s.id);
+    grid.appendChild(btn);
+  });
+
+  const detArea = document.getElementById('detention-area');
+  const misArea = document.getElementById('mishap-area');
+  const lesArea = document.getElementById('active-lesson-area');
+  detArea.innerHTML = ''; misArea.innerHTML = ''; lesArea.innerHTML = '';
+  const animCls = justDrawn ? ' card-draw-anim' : '';
+  justDrawn = false;
+
+  if (state.activeDetention) {
+    const d = state.activeDetention;
+    const box = el('div', 'game-card detention' + animCls);
+    box.appendChild(el('span', 'card-badge', '⛓️ ОТРАБОТКА • ' + d.profName));
+    box.appendChild(el('div', 'card-title', d.title));
+    box.appendChild(el('div', 'task-box', d.task));
+    const btn = el('button', 'btn btn-danger', '✅ Отработка выполнена (+5 🏆)');
+    btn.onclick = finishDetention;
+    box.appendChild(btn); detArea.appendChild(box);
+    return;
+  }
+
+  if (state.activeMishap) {
+    const m = state.activeMishap;
+    const box = el('div', 'game-card mishap' + animCls);
+    box.appendChild(el('span', 'card-badge', '👻 МАГИЧЕСКИЙ КАЗУС • +' + m.bonus + ' 🏆'));
+    box.appendChild(el('div', 'card-title', m.title));
+    box.appendChild(el('div', 'task-box', m.task));
+    if (state.patronus === 'pat3' && !state.owlUsed) {
+      const bOwl = el('button', 'btn btn-dark btn-sm', '🦉 Полярная Сова: Сменить казус (1/семестр)');
+      bOwl.onclick = function() {
+        state.owlUsed = true;
+        state.activeMishap = ACADEMY_DATA.mishaps[Math.floor(Math.random() * ACADEMY_DATA.mishaps.length)];
+        saveState(); renderLessons();
+      };
+      box.appendChild(bOwl);
+    }
+    misArea.appendChild(box);
+  }
+
+  const house = state.house ? ACADEMY_DATA.houses.find(h => h.id === state.house) : null;
+  const reqCharge = (state.wand === 'w6' || (state.stars && state.stars.transfig >= 3)) ? 2 : 3;
+  const curCharge = Math.min(reqCharge, state.abilityCharge || 0);
+
+  if (!state.activeLesson) {
+    const subj = ACADEMY_DATA.subjects.find(s => s.id === state.activeSubj);
+    const prof = ACADEMY_DATA.professors[subj.id];
+    const box = el('div', 'game-card');
+    box.style.textAlign = 'center';
+    const pRow = el('div', 'prof-row');
+    const av = el('div', 'prof-avatar');
+    const pImg = document.createElement('img'); pImg.src = prof.id + '.png';
+    pImg.onerror = function() { this.style.display = 'none'; av.innerText = subj.icon; };
+    av.appendChild(pImg); pRow.appendChild(av);
+    const pTxt = el('div', ''); pTxt.style.textAlign = 'left';
+    pTxt.appendChild(el('div', '', prof.name)); pTxt.firstChild.style.fontWeight = '700'; pTxt.firstChild.style.fontSize = '13px';
+    pTxt.appendChild(el('div', '', 'Предмет: ' + subj.name)); pTxt.lastChild.style.fontSize = '11px'; pTxt.lastChild.style.color = 'var(--muted)';
+    pRow.appendChild(pTxt); box.appendChild(pRow);
+
+    const btn = el('button', 'btn btn-primary', subj.icon + ' Получить задание урока');
+    btn.onclick = drawLesson; box.appendChild(btn);
+
+    if (house && house.id === 'nocturne') {
+      const abBtn = el('button', 'btn btn-purple btn-sm', house.icon + ' ' + house.abilityName + ' (' + curCharge + '/' + reqCharge + ')');
+      abBtn.style.marginTop = '8px'; abBtn.onclick = useHouseAbility; box.appendChild(abBtn);
+    }
+    lesArea.appendChild(box);
+    return;
+  }
+
+  const subj = ACADEMY_DATA.subjects.find(s => s.id === state.activeLesson.subjId);
+  const prof = ACADEMY_DATA.professors[subj.id];
+  const l = state.activeLesson.data;
+  const box = el('div', 'game-card' + animCls);
+  box.appendChild(el('span', 'card-badge', subj.icon + ' ' + subj.name + ' • ' + prof.name));
+  box.appendChild(el('div', 'card-title', l.title));
+  box.appendChild(makeImgBox('lesson_' + subj.id, subj.icon));
+  box.appendChild(el('div', 'task-box', 'Задание: ' + l.task));
+  const ingObj = ACADEMY_DATA.ingredients.find(i => i.id === l.ing);
+  box.appendChild(el('div', 'reward-tag', 'Награда: +15 🏆, ★ и ' + ingObj.icon + ' ' + ingObj.name));
+
+  const gridBtns = el('div', 'btn-grid');
+  const bDone = el('button', 'btn btn-gold', '✅ Сдать урок'); bDone.onclick = () => completeLesson(false);
+  const bFail = el('button', 'btn btn-danger', '❌ Отработка'); bFail.onclick = failLesson;
+  gridBtns.appendChild(bDone); gridBtns.appendChild(bFail); box.appendChild(gridBtns);
+
+  if (house) {
+    const abBtn = el('button', 'btn btn-purple btn-sm', house.icon + ' ' + house.abilityName + ' (' + curCharge + '/' + reqCharge + ')');
+    abBtn.onclick = useHouseAbility; box.appendChild(abBtn);
+  }
+  lesArea.appendChild(box);
+}
+
+function renderCauldron() {
+  if (typeof ACADEMY_DATA === 'undefined') return;
+  const iGrid = document.getElementById('ingredients-grid');
+  iGrid.innerHTML = '';
+  ACADEMY_DATA.ingredients.forEach(ing => {
+    const slot = el('div', 'ing-slot');
+    slot.appendChild(el('div', '', ing.icon + ' ' + ing.name));
+    slot.appendChild(el('b', '', (state.ingredients[ing.id] || 0) + ' шт.'));
+    iGrid.appendChild(slot);
+  });
+
+  const rList = document.getElementById('recipes-list');
+  rList.innerHTML = '';
+  const discount = (state.stars && state.stars.potions >= 3) ? 1 : 0;
+
+  ACADEMY_DATA.recipes.forEach(rec => {
+    const card = el('div', 'recipe-card');
+    card.appendChild(el('div', '', rec.icon + ' ' + rec.name));
+    card.firstChild.style.fontWeight = '700'; card.firstChild.style.color = 'var(--gold)'; card.firstChild.style.fontSize = '13px';
+    const desc = el('div', '', rec.desc);
+    desc.style.fontSize = '11px'; desc.style.color = 'var(--muted)'; desc.style.margin = '4px 0 8px';
+    card.appendChild(desc);
+
+    const effCost = discount > 0 ? rec.cost.slice(0, Math.max(1, rec.cost.length - 1)) : rec.cost;
+    const costNames = effCost.map(cid => {
+      const o = ACADEMY_DATA.ingredients.find(x => x.id === cid);
+      return o.icon + ' ' + o.name;
+    }).join(' + ');
+
+    const btn = el('button', 'btn btn-primary btn-sm', '⚗️ Сварить (' + costNames + ')');
+    btn.onclick = () => brewPotion(rec, effCost);
+    card.appendChild(btn);
+    rList.appendChild(card);
+  });
+}
+function brewPotion(rec, effCost) {
+  for (let i = 0; i < effCost.length; i++) {
+    if ((state.ingredients[effCost[i]] || 0) < 1) {
+      showModal({ title: 'Не хватает ингредиентов', text: 'Собери недостающие травы и эссенции на уроках или в Ночных Вылазках!' });
+      return;
+    }
+  }
+  effCost.forEach(cid => { state.ingredients[cid] -= 1; });
+  playSfx('portal');
+
+  if (rec.id === 'rowan_brew') {
+    state.activeMishap = null; state.activeDetention = null;
+    saveState(); renderCauldron();
+    showModal({ title: '🛡️ Рябиновый Отвар готов!', text: 'Все активные Магические Казусы и Отработки мгновенно сняты!' });
+  } else if (rec.id === 'liquid_luck') {
+    if (!state.activeLesson) {
+      state.pts += 25;
+      saveState(); renderCauldron();
+      showModal({ title: '🍀 Эликсир Звёздной Удачи!', text: 'Активного урока не было, поэтому удача принесла +25 баллов факультету!' });
+    } else {
+      saveState();
+      completeLesson(true);
+    }
+  } else if (rec.id === 'chrono_draught') {
+    state.doubleNext = true;
+    saveState(); renderCauldron();
+    showModal({ title: '⏳ Настойка Двойного Времени', text: 'Баллы факультета за следующий урок или экзамен будут удвоены (x2)!' });
+  } else if (rec.id === 'clarity_tonic') {
+    state.abilityCharge = 3;
+    saveState(); renderCauldron();
+    showModal({ title: '👁️ Эссенция Ясного Взора', text: 'Уникальная способность твоего факультета полностью перезаряжена!' });
+  } else if (rec.id === 'titan_elixir') {
+    state.pts += 40;
+    saveState(); renderCauldron();
+    showModal({ title: '👑 Зелье Магистра Искусств', text: 'Мощный всплеск магии принёс +40 баллов твоему факультету!' });
+  }
+}
+
+function renderExams() {
+  if (typeof ACADEMY_DATA === 'undefined') return;
+  const stars = getTotalStars();
+  const sowDone = state.sowDone || [];
+  const jabaDone = state.jabaDone || [];
+  document.getElementById('sow-count').innerText = sowDone.length;
+  document.getElementById('jaba-count').innerText = jabaDone.length;
+
+  const sowList = document.getElementById('exams-sow-list');
+  sowList.innerHTML = '';
+  ACADEMY_DATA.exams.sow.forEach(ex => {
+    const passed = sowDone.includes(ex.id);
+    const card = el('div', 'game-card' + (passed ? ' exam' : ''));
+    card.appendChild(el('span', 'card-badge', passed ? '✅ СДАНО НА «ПРЕВОСХОДНО»' : 'ЭКЗАМЕН С.О.В. • +30 🏆'));
+    card.appendChild(el('div', 'card-title', ex.title));
+    card.appendChild(el('div', 'task-box', ex.task));
+    if (!passed) {
+      const btn = el('button', 'btn btn-gold btn-sm', stars >= 12 ? '📜 Сдать экзамен С.О.В.' : '🔒 Нужно 12 звёзд (сейчас ' + stars + ')');
+      btn.onclick = () => passExam('sow', ex);
+      card.appendChild(btn);
+    }
+    sowList.appendChild(card);
+  });
+
+  const jabaList = document.getElementById('exams-jaba-list');
+  jabaList.innerHTML = '';
+  ACADEMY_DATA.exams.jaba.forEach(ex => {
+    const passed = jabaDone.includes(ex.id);
+    const unlocked = sowDone.length >= 4 && stars >= 20;
+    const card = el('div', 'game-card' + (passed ? ' exam' : ''));
+    card.appendChild(el('span', 'card-badge', passed ? '👑 ВЫСШИЙ БАЛЛ Ж.А.Б.А.' : 'ВЫПУСКНОЙ Ж.А.Б.А. • +50 🏆'));
+    card.appendChild(el('div', 'card-title', ex.title));
+    card.appendChild(el('div', 'task-box', ex.task));
+    if (!passed) {
+      const btn = el('button', 'btn btn-gold btn-sm', unlocked ? '👑 Сдать выпускной Ж.А.Б.А.' : '🔒 Нужно 4 С.О.В. и 20 звёзд');
+      btn.onclick = () => passExam('jaba', ex);
+      card.appendChild(btn);
+    }
+    jabaList.appendChild(card);
+  });
+}
+
+function passExam(tier, ex) {
+  const stars = getTotalStars();
+  if (tier === 'sow' && stars < 12) { showModal({ text: 'Для допуска к экзаменам С.О.В. нужно минимум 12 звёзд мастерства!' }); return; }
+  if (tier === 'jaba' && ((state.sowDone || []).length < 4 || stars < 20)) { showModal({ text: 'Для допуска к Ж.А.Б.А. нужно сдать 4 экзамена С.О.В. и набрать 20 звёзд!' }); return; }
+
+  showModal({
+    title: 'Экзаменационный лист', text: 'Укажи раскраску и страницу, на которой выполнен экзамен:',
+    hasInput: true, defaultVal: 'Книга / Стр. ', showCancel: true, okText: 'Подтвердить сдачу',
+    onOk: function(val) {
+      const bookNote = (val && val.trim()) ? val.trim() : 'Экзаменационная работа';
+      let gain = tier === 'sow' ? 30 : 50;
+      if (state.patronus === 'pat8') gain += 20;
+      if (state.doubleNext) { gain *= 2; state.doubleNext = false; }
+      state.pts += gain;
+
+      if (tier === 'sow') {
+        if (!state.sowDone) state.sowDone = [];
+        state.sowDone.push(ex.id);
+      } else {
+        if (!state.jabaDone) state.jabaDone = [];
+        state.jabaDone.push(ex.id);
+      }
+      state.journal.unshift({ date: new Date().toLocaleDateString('ru-RU'), card: 'ЭКЗАМЕН: ' + ex.title, book: bookNote, reward: '+' + gain + ' 🏆' });
+      playSfx('portal'); saveState(); renderExams();
+      if ((state.jabaDone || []).length >= 3 && !state.graduated) {
+        state.graduated = true; saveState(); openGraduation();
+      }
+    }
+  });
+}
+
+function openGraduation() {
+  const house = ACADEMY_DATA.houses.find(h => h.id === state.house) || { name: 'Этериум', id: 'ignis', icon: '🏰' };
+  const maxRival = Math.max(...Object.entries(state.rivalPts || {}).filter(([k]) => k !== state.house).map(([, v]) => v), 0);
+  const wonCup = state.pts >= maxRival;
+
+  let rankTitle = '👑 Верховный Архимаг Этериума';
+  if (!wonCup && (state.stars.dada || 0) >= 3) rankTitle = '🛡️ Легендарный Мракоборец Ордена';
+  else if ((state.stars.potions || 0) >= 3 && (state.stars.charms || 0) >= 3) rankTitle = '⚗️ Великий Мастер Алхимии и Чар';
+  else if ((state.stars.astronomy || 0) >= 3 && (state.stars.divination || 0) >= 3) rankTitle = '🔮 Хранитель Древних Пророчеств';
+  else if ((state.stars.herbology || 0) >= 3 && (state.stars.creatures || 0) >= 3) rankTitle = '🌿 Повелитель Живой Магии';
+
+  document.getElementById('grad-rank').innerText = rankTitle;
+  const gImg = document.getElementById('grad-img-area');
+  gImg.innerHTML = '';
+  gImg.appendChild(makeImgBox('house_' + house.id, house.icon, true));
+
+  const cupText = wonCup
+    ? 'Твой факультет ' + house.name + ' с триумфом завоевал Кубок Академии (' + state.pts + ' баллов)!'
+    : 'Ты с блеском окончила обучение с результатом ' + state.pts + ' баллов факультета ' + house.name + '!';
+  document.getElementById('grad-story').innerText =
+    'Древний Гобелен Основателей вновь засиял всеми красками! Все экзамены С.О.В. и Ж.А.Б.А. сданы на «Превосходно». ' +
+    cupText + ' Совет Наставников присваивает тебе почётное звание: «' + rankTitle + '»!';
+  document.getElementById('grad-modal').classList.add('open');
+}
+
+function renderLog() {
+  if (!state.journal) state.journal = [];
+  const list = document.getElementById('log-list');
+  list.innerHTML = '';
+  if (!state.journal.length) {
+    const empty = el('p', '', 'Свиток пока пуст. Сдай первый урок на вкладке «Уроки» или добавь запись вручную!');
+    empty.style.color = 'var(--muted)'; empty.style.fontSize = '13px'; empty.style.textAlign = 'center'; empty.style.padding = '16px';
+    list.appendChild(empty);
+    return;
+  }
+  state.journal.forEach(function(item, index) {
+    const row = el('div', 'log-item');
+    row.appendChild(el('div', 'log-meta', item.date + (item.reward ? ' • ' + item.reward : '')));
+    row.appendChild(el('div', 'log-title', item.card));
+    row.appendChild(el('div', 'log-book', '🎨 ' + item.book));
+    const del = el('button', 'log-del', '✕');
+    del.onclick = function() {
+      showModal({
+        title: 'Удаление записи', text: 'Удалить эту запись из Свитка?',
+        showCancel: true, okText: 'Удалить',
+        onOk: function() { state.journal.splice(index, 1); saveState(); renderLog(); }
+      });
+    };
+    row.appendChild(del); list.appendChild(row);
+  });
+}
+
+function addManualLog() {
+  const cardVal = document.getElementById('manual-card').value.trim();
+  const bookVal = document.getElementById('manual-book').value.trim();
+  if (!cardVal || !bookVal) { showModal({ text: 'Заполни оба поля!' }); return; }
+  if (!state.journal) state.journal = [];
+  state.journal.unshift({ date: new Date().toLocaleDateString('ru-RU'), card: cardVal, book: bookVal, reward: 'Ручная запись' });
+  document.getElementById('manual-card').value = '';
+  document.getElementById('manual-book').value = '';
+  saveState(); renderLog();
+}
+
+function exportSave() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  if (navigator.clipboard) navigator.clipboard.writeText(code);
+  showModal({ title: 'Код сохранения скопирован', text: 'Сохрани этот код в заметках:\n\n' + code });
+}
+
+function importSave() {
+  showModal({
+    title: 'Загрузить прогресс', text: 'Вставь сохранённый код:',
+    hasInput: true, showCancel: true, okText: 'Загрузить',
+    onOk: function(code) {
+      if (!code) return;
+      try {
+        state = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        saveState(); renderHome(); renderLessons();
+        showModal({ text: 'Прогресс успешно загружен!' });
+      } catch (e) { showModal({ text: 'Ошибка: неверный код.' }); }
+    }
+  });
+}
+
+function resetAcademy() {
+  showModal({
+    title: 'Новый учебный год',
+    text: 'Точно сбросить весь текущий прогресс Академии и пройти Распределение заново?',
+    showCancel: true, okText: 'Сбросить всё',
+    onOk: function() {
+      localStorage.removeItem('etherium_save_v1');
+      if (tg && tg.CloudStorage) { try { tg.CloudStorage.removeItem('etherium_save_v1'); } catch (e) {} }
+      state = {
+        house: null, wand: null, patronus: null,
+        pts: 0, rivalPts: { ignis: 20, nocturne: 20, sylvan: 20, astra: 20 },
+        stars: { potions: 0, charms: 0, herbology: 0, transfig: 0, dada: 0, astronomy: 0, creatures: 0, divination: 0, history: 0 },
+        completedLessons: [], activeSubj: 'potions', activeLesson: null,
+        activeMishap: null, activeDetention: null, mishapCounter: 0,
+        abilityCharge: 3, doubleNext: false,
+        ingredients: { moon_dew: 1, fire_seed: 1, mandrake: 1, fairy_dust: 0, phoenix_ash: 0, griffin_feather: 0 },
+        brewedPotions: [], sowDone: [], jabaDone: [], journal: [], graduated: false
+      };
+      saveState(); renderHome(); renderLessons();
+      showModal({ title: 'Новый год начался', text: 'Добро пожаловать на Церемонию Распределения!' });
+    }
+  });
+}
+
+if (tg && tg.CloudStorage) {
+  try {
+    tg.CloudStorage.getItem('etherium_save_v1', function(err, val) {
+      if (!err && val) {
+        try { state = JSON.parse(val); } catch (e) {}
+      }
+      updateHeader(); renderHome(); renderLessons();
+    });
+  } catch (e) { updateHeader(); renderHome(); renderLessons(); }
+} else {
+  updateHeader(); renderHome(); renderLessons();
+}
+document.getElementById('sound-toggle').innerText = soundEnabled ? '🔊' : '🔇';
+</script>
+</body>
+</html>
