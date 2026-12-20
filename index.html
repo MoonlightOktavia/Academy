@@ -776,13 +776,12 @@ function renderLessons() {
     const box = el('div', 'game-card');
     box.style.textAlign = 'center';
     const pRow = el('div', 'prof-row');
-    
-    av.appendChild(pImg); pRow.appendChild(av);
-    const pTxt = el('div', ''); pTxt.style.textAlign = 'left';
-    pTxt.appendChild(el('div', '', prof.name)); pTxt.firstChild.style.fontWeight = '700'; pTxt.firstChild.style.fontSize = '13px';
-    pTxt.appendChild(el('div', '', 'Предмет: ' + subj.name)); pTxt.lastChild.style.fontSize = '11px'; pTxt.lastChild.style.color = 'var(--muted)';
-    pRow.appendChild(pTxt); box.appendChild(pRow);
     const av = el('div', 'prof-avatar');
+    const pImg = document.createElement('img');
+    const pExts = ['.png', '.jpg', '.jpeg', '.webp'];
+    let pIdx = 0;
+      pImg.src = prof.id + pExts[pIdx];
+const av = el('div', 'prof-avatar');
     const pImg = document.createElement('img');
     const pExts = ['.png', '.jpg', '.jpeg', '.webp'];
     let pIdx = 0;
@@ -792,6 +791,12 @@ function renderLessons() {
       if (pIdx < pExts.length) this.src = prof.id + pExts[pIdx];
       else { this.style.display = 'none'; av.innerText = subj.icon; }
     };
+    av.appendChild(pImg); pRow.appendChild(av);
+    const pTxt = el('div', ''); pTxt.style.textAlign = 'left';
+    pTxt.appendChild(el('div', '', prof.name)); pTxt.firstChild.style.fontWeight = '700'; pTxt.firstChild.style.fontSize = '13px';
+    pTxt.appendChild(el('div', '', 'Предмет: ' + subj.name)); pTxt.lastChild.style.fontSize = '11px'; pTxt.lastChild.style.color = 'var(--muted)';
+    pRow.appendChild(pTxt); box.appendChild(pRow);
+
     const btn = el('button', 'btn btn-primary', subj.icon + ' Получить задание урока');
     btn.onclick = drawLesson; box.appendChild(btn);
 
@@ -802,7 +807,7 @@ function renderLessons() {
     lesArea.appendChild(box);
     return;
   }
-
+    
   const subj = ACADEMY_DATA.subjects.find(s => s.id === state.activeLesson.subjId);
   const prof = ACADEMY_DATA.professors[subj.id];
   const l = state.activeLesson.data;
