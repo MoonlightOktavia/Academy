@@ -795,6 +795,8 @@ function triggerNightWalk() {
     onOk: function() { applyNightChoice(ev.optA); }
   });
   document.getElementById('m-cancel').innerText = ev.optB.label;
+    const mTxt = document.getElementById('m-text');
+  mTxt.prepend(makeImgBox(ev.id, '🕯️'));
   document.getElementById('m-cancel').onclick = function() {
     document.getElementById('custom-modal').classList.remove('open');
     applyNightChoice(ev.optB);
@@ -854,6 +856,7 @@ function renderLessons() {
     const box = el('div', 'game-card mishap' + animCls);
     box.appendChild(el('span', 'card-badge', '👻 МАГИЧЕСКИЙ КАЗУС • +' + m.bonus + ' 🏆'));
     box.appendChild(el('div', 'card-title', m.title));
+    box.appendChild(makeImgBox(m.id, '👻'));
     box.appendChild(el('div', 'task-box', m.task));
     if (state.patronus === 'pat3' && !state.owlUsed) {
       const bOwl = el('button', 'btn btn-dark btn-sm', '🦉 Полярная Сова: Сменить казус (1/семестр)');
