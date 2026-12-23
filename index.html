@@ -502,6 +502,7 @@ function renderHome() {
   const wBox = el('div', 'recipe-card');
   wBox.appendChild(el('div', '', '🪄 Палочка: ' + wand.name));
   wBox.firstChild.style.fontWeight = '700'; wBox.firstChild.style.color = 'var(--gold)'; wBox.firstChild.style.fontSize = '12px';
+  wBox.appendChild(makeImgBox(wand.id, wand.icon, true));
   const wDesc = el('div', '', wand.desc);
   wDesc.style.fontSize = '11px'; wDesc.style.color = 'var(--muted)'; wDesc.style.marginTop = '3px';
   wBox.appendChild(wDesc);
