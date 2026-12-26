@@ -1117,6 +1117,37 @@ function renderLog() {
   if (!state.journal) state.journal = [];
   const list = document.getElementById('log-list');
   list.innerHTML = '';
+    if (state.journal.length > 0) {
+    const now = new Date();
+    const curMonth = (now.getMonth() + 1 < 10 ? '0' : '') + (now.getMonth() + 1) + '.' + now.getFullYear();
+    const monthCount = state.journal.filter(j => j.date && j.date.endsWith(curMonth)).length;
+    const bookCounts = {};
+    state.journal.forEach(j => {
+      if (!j.book) return;
+      const cleanName = j.book.split(/[/,]|стр\.|с\./i)[0].trim();
+      if (cleanName && cleanName.toLowerCase() !== 'книга' && cleanName !== 'Без указания страницы' && cleanName !== 'Способность / Эликсир') {
+        bookCounts[cleanName] = (bookCounts[cleanName] || 0) + 1;
+      }
+    });
+    const topBooks = Object.entries(bookCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+    const statCard = el('div', 'game-card');
+    statCard.style.borderColor = 'var(--gold)';
+    statCard.style.padding = '12px';
+    const stHead = el('div', '', '📊 Статистика моих раскрасок');
+    stHead.style.fontWeight = '700'; stHead.style.color = 'var(--gold)'; stHead.style.fontSize = '13px'; stHead.style.marginBottom = '6px';
+    statCard.appendChild(stHead);
+    const stNums = el('div', '', '🎨 Всего работ в Свитке: ' + state.journal.length + '  •  В этом месяце: ' + monthCount);
+    stNums.style.fontSize = '12px'; stNums.style.color = 'var(--text)'; stNums.style.marginBottom = topBooks.length ? '6px' : '0';
+    statCard.appendChild(stNums);
+    if (topBooks.length > 0) {
+      const topTxt = el('div', '', '🏆 Любимые книги: ' + topBooks.map((b, i) => (i + 1) + '. ' + b[0] + ' (' + b[1] + ')').join(' • '));
+      topTxt.style.fontSize = '11px'; topTxt.style.color = 'var(--muted)'; topTxt.style.lineHeight = '1.4';
+      statCard.appendChild(topTxt);
+    }
+    list.appendChild(statCard);
+  }
+
   if (!state.journal.length) {
     const empty = el('p', '', 'Свиток пока пуст. Сдай первый урок на вкладке «Уроки» или добавь запись вручную!');
     empty.style.color = 'var(--muted)'; empty.style.fontSize = '13px'; empty.style.textAlign = 'center'; empty.style.padding = '16px';
